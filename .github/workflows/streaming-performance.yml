@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 Stanford University and the project authors (see CONTRIBUTORS.md)
+# SPDX-License-Identifier: MIT
+name: Streaming performance
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/streaming-performance]
+  pull_request:
+    paths:
+      - 'Sources/SpeziLLM/Helpers/LLMContext+Append.swift'
+      - 'Sources/SpeziLLM/Models/LLMContext*.swift'
+      - 'Tests/SpeziLLMTests/AssistantStreamingTests.swift'
+      - 'Benchmarks/Streaming/**'
+      - '.github/workflows/streaming-performance.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run offline tests and release benchmark
+        run: Benchmarks/Streaming/run.sh > samples.csv
+      - name: Compare paired runs
+        shell: bash
+        run: python3 Benchmarks/Streaming/summary.py < samples.csv | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: success() || failure()
+        with:
+          name: streaming-timings
+          path: samples.csv
+          retention-days: 14

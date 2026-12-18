@@ -21,20 +21,22 @@ extension LLMContext {
     ///    - overwrite: Indicates if the already present content of the assistant message should be overwritten.
     @MainActor
     public mutating func append(assistantOutput output: String, complete: Bool = false, overwrite: Bool = false) {
-        guard let lastContextEntity = self.last,
-              case .assistant(let functionCalls) = lastContextEntity.role,
-              functionCalls.isEmpty else {
-            self.append(.init(role: .assistant(), content: output, complete: complete))
+        guard case .assistant(let functionCalls)? = last?.role, functionCalls.isEmpty else {
+            append(.init(role: .assistant(), content: output, complete: complete))
             return
         }
-        
-        self[self.count - 1] = .init(
-            role: .assistant(),
-            content: overwrite ? output : (lastContextEntity.content + output),
-            complete: complete,
-            id: lastContextEntity.id,
-            date: lastContextEntity.date
-        )
+
+        // Release the array's reference before appending so Swift can reuse unique string storage.
+        let index = count - 1
+        let id = self[index].id
+        let date = self[index].date
+        var content = removeLast().content
+        if overwrite {
+            content = output
+        } else {
+            content.append(output)
+        }
+        append(.init(role: .assistant(), content: content, complete: complete, id: id, date: date))
     }
     
     /// Append an ``LLMContextEntity/Role-swift.enum/user`` input to the ``LLMContext``.
