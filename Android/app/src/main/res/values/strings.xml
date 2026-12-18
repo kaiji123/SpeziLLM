@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">SpeziLLM Pilot</string>
+    <string name="notice">Offline demo · Replies are scripted. Use sample text only.</string>
+    <string name="hint">Write a sample message</string>
+    <string name="send">Send</string>
+    <string name="stop">Stop</string>
+    <string name="clear">Clear</string>
+    <string name="ready">Ready</string>
+    <string name="stopped">Stopped</string>
+    <string name="streaming">Generating…</string>
+    <string name="example">Try “Hello” to see a streamed response.</string>
+</resources>
